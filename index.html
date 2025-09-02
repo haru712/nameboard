@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>NameBoard - 簡易ネームボード</title>
+  <style>
+    body { font-family: sans-serif; margin: 0; padding: 0; }
+    header { background: #333; color: white; padding: 0.5em; }
+    #toolbar { padding: 0.5em; background: #f0f0f0; }
+    #pages { display: flex; flex-wrap: wrap; gap: 10px; padding: 10px; }
+    .page { border: 1px solid #aaa; background: white; position: relative; }
+    canvas { background: white; cursor: crosshair; }
+    .controls { text-align: center; margin-top: 0.2em; }
+    button { margin: 0 0.2em; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>NameBoard - 簡易ネームボード</h1>
+  </header>
+  <div id="toolbar">
+    <button onclick="addPage()">ページ追加</button>
+    <button onclick="exportPNGs()">PNG一括保存</button>
+    <button onclick="clearAll()">全消去</button>
+  </div>
+  <div id="pages"></div>
+
+  <script>
+    let pageCount = 0;
+    let drawing = false;
+    let currentCanvas = null;
+    let ctx = null;
+
+    function addPage() {
+      pageCount++;
+      const wrapper = document.createElement('div');
+      wrapper.className = 'page';
+      wrapper.style.width = '200px';
+      wrapper.style.height = '280px';
+      
+      const canvas = document.createElement('canvas');
+      canvas.width = 200;
+      canvas.height = 280;
+      wrapper.appendChild(canvas);
+
+      const controls = document.createElement('div');
+      controls.className = 'controls';
+      const clearBtn = document.createElement('button');
+      clearBtn.textContent = 'クリア';
+      clearBtn.onclick = () => {
+        const cctx = canvas.getContext('2d');
+        cctx.clearRect(0, 0, canvas.width, canvas.height);
+      };
+      controls.appendChild(clearBtn);
+      wrapper.appendChild(controls);
+
+      document.getElementById('pages').appendChild(wrapper);
+
+      // 描画処理
+      canvas.addEventListener('mousedown', e => {
+        drawing = true;
+        ctx = canvas.getContext('2d');
+        ctx.beginPath();
+        ctx.moveTo(e.offsetX, e.offsetY);
+      });
+      canvas.addEventListener('mousemove', e => {
+        if (!drawing) return;
+        ctx.lineTo(e.offsetX, e.offsetY);
+        ctx.stroke();
+      });
+      canvas.addEventListener('mouseup', e => {
+        drawing = false;
+      });
+    }
+
+    function exportPNGs() {
+      const pages = document.querySelectorAll('canvas');
+      pages.forEach((canvas, i) => {
+        const link = document.createElement('a');
+        link.download = 'page' + (i+1) + '.png';
+        link.href = canvas.toDataURL();
+        link.click();
+      });
+    }
+
+    function clearAll() {
+      document.getElementById('pages').innerHTML = '';
+      pageCount = 0;
+    }
+  </script>
+</body>
+</html>
